@@ -266,7 +266,7 @@ namespace HardwareHud
             ApplyScale();
 
             _root.SetActive(_inSong
-                ? _cfg.showInSong && !IsNoHudEnabled()
+                ? _cfg.showInSong
                 : _cfg.showInMenu);
         }
 

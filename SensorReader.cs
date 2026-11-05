@@ -64,10 +64,12 @@ namespace HardwareHud
                     .IsInRole(System.Security.Principal.WindowsBuiltInRole.Administrator);
 
                 _cpuLoadCounter = new PerformanceCounter(
-                    "Processor",
-                    "% Processor Time",
+                    "Processor Information",
+                    "% Processor Utility",
                     "_Total",
                     true);
+
+                _cpuLoadCounter.NextValue();
 
                 _pc = new Computer
                 {
@@ -130,9 +132,13 @@ namespace HardwareHud
 
             try
             {
-                s.CpuLoad = _cpuLoadCounter != null
+                float cpuLoad = _cpuLoadCounter != null
                     ? _cpuLoadCounter.NextValue()
                     : float.NaN;
+
+                s.CpuLoad = float.IsNaN(cpuLoad)
+                    ? float.NaN
+                    : Math.Max(0f, Math.Min(100f, cpuLoad));
             }
             catch
             {
