@@ -9,7 +9,9 @@ namespace HardwareHud
     [Serializable]
     internal class HudConfig
     {
+        // Active ou désactive complètement le plugin au démarrage.
         public bool enabled = true;
+        public bool hudEnabled = true;
 
         // Langue de l'interface : "auto" (langue du système), "en" ou "fr"
         public string language = "auto";

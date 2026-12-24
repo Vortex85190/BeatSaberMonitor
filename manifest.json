@@ -5,7 +5,7 @@
   "author": "Claude AI (Anthropic)",
   "version": "1.0.0",
   "description": "In-game hardware monitoring HUD: CPU/GPU temperature and usage, GPU Hot Spot, VRAM, RAM, with movable graphs. Made with Claude AI.",
-  "gameVersion": "1.40.8",
+  "gameVersion": "1.47.0",
   "dependsOn": {
     "BSIPA": "^4.3.0",
     "BeatSaberMarkupLanguage": "^1.0.0"

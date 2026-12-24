@@ -5,16 +5,16 @@
 ## Présentation / Overview
 
 ### English
-HardwareHud is a mod for **Beat Saber 1.40.8** that displays the computer's hardware information in an in-game floating HUD: CPU and GPU usage and temperature, GPU Hot Spot, used and total VRAM, and used and total RAM. Each metric can show its current value and a history graph. Temperatures change color according to the configured thresholds. The panel can be moved, rotated, and resized in VR or with the keyboard, with separate positions for the menu and songs.
+HardwareHud is a mod for **Beat Saber 1.40.8 & 1.47.0** that displays the computer's hardware information in an in-game floating HUD: CPU and GPU usage and temperature, GPU Hot Spot, used and total VRAM, and used and total RAM. Each metric can show its current value and a history graph. Temperatures change color according to the configured thresholds. The panel can be moved, rotated, and resized in VR or with the keyboard, with separate positions for the menu and songs.
 
 ### Français
-HardwareHud est un mod pour **Beat Saber 1.40.8** qui affiche dans le jeu les informations matérielles du PC dans un HUD flottant : utilisation et température du CPU et du GPU, GPU Hot Spot, VRAM utilisée et totale, ainsi que RAM utilisée et totale. Chaque mesure peut afficher sa valeur actuelle et un graphique d'historique. Les températures changent de couleur selon les seuils configurés. Le panneau peut être déplacé, tourné et redimensionné en VR ou au clavier, avec des positions séparées pour le menu et les parties.
+HardwareHud est un mod pour **Beat Saber 1.40.8 & 1.47.0** qui affiche dans le jeu les informations matérielles du PC dans un HUD flottant : utilisation et température du CPU et du GPU, GPU Hot Spot, VRAM utilisée et totale, ainsi que RAM utilisée et totale. Chaque mesure peut afficher sa valeur actuelle et un graphique d'historique. Les températures changent de couleur selon les seuils configurés. Le panneau peut être déplacé, tourné et redimensionné en VR ou au clavier, avec des positions séparées pour le menu et les parties.
 
 ### 日本語
-HardwareHud は **Beat Saber 1.40.8** 用の mod です。ゲーム内のフローティング HUD に、CPU と GPU の使用率・温度、GPU Hot Spot、使用中 / 合計 VRAM、使用中 / 合計 RAM など、PC のハードウェア情報を表示します。各項目には現在値と履歴グラフを表示できます。温度は設定したしきい値に応じて色が変わります。パネルは VR またはキーボードで移動、回転、サイズ変更でき、メニューとプレイ中で別々の位置を設定できます。
+HardwareHud は **Beat Saber 1.40.8 & 1.47.0** 用の mod です。ゲーム内のフローティング HUD に、CPU と GPU の使用率・温度、GPU Hot Spot、使用中 / 合計 VRAM、使用中 / 合計 RAM など、PC のハードウェア情報を表示します。各項目には現在値と履歴グラフを表示できます。温度は設定したしきい値に応じて色が変わります。パネルは VR またはキーボードで移動、回転、サイズ変更でき、メニューとプレイ中で別々の位置を設定できます。
 
 ### 한국어
-HardwareHud는 **Beat Saber 1.40.8**용 모드입니다. 게임 내 플로팅 HUD에 CPU와 GPU 사용률 및 온도, GPU Hot Spot, 사용 중 / 전체 VRAM, 사용 중 / 전체 RAM 등 PC 하드웨어 정보를 표시합니다. 각 항목에는 현재 값과 기록 그래프를 표시할 수 있습니다. 온도는 설정한 임계값에 따라 색상이 바뀝니다. 패널은 VR 또는 키보드로 이동, 회전, 크기 조절할 수 있으며 메뉴와 플레이 중 위치를 따로 설정할 수 있습니다.
+HardwareHud는 **Beat Saber 1.40.8 & 1.47.0**용 모드입니다. 게임 내 플로팅 HUD에 CPU와 GPU 사용률 및 온도, GPU Hot Spot, 사용 중 / 전체 VRAM, 사용 중 / 전체 RAM 등 PC 하드웨어 정보를 표시합니다. 각 항목에는 현재 값과 기록 그래프를 표시할 수 있습니다. 온도는 설정한 임계값에 따라 색상이 바뀝니다. 패널은 VR 또는 키보드로 이동, 회전, 크기 조절할 수 있으며 메뉴와 플레이 중 위치를 따로 설정할 수 있습니다.
 
 > Made with **Claude AI** (Anthropic). / Réalisé avec **Claude AI** (Anthropic).
 
@@ -22,7 +22,7 @@ HardwareHud는 **Beat Saber 1.40.8**용 모드입니다. 게임 내 플로팅 HU
 
 ## English
 
-In-game hardware monitoring HUD for **Beat Saber 1.40.8** (BSIPA plugin). A floating panel displays the current value and a history graph for:
+In-game hardware monitoring HUD for **Beat Saber 1.40.8 & 1.47.0** (BSIPA plugin). A floating panel displays the current value and a history graph for:
 
 - CPU temperature and usage
 - GPU temperature, GPU Hot Spot and usage
@@ -33,7 +33,7 @@ Temperatures change from green to orange to red according to the thresholds you 
 
 ### Requirements
 
-- Beat Saber 1.40.8 with BSIPA and BSML, installed with ModAssistant or BSManager
+- Beat Saber 1.40.8 & 1.47.0 with BSIPA and BSML, installed with ModAssistant or BSManager
 - Windows and the [.NET SDK](https://dotnet.microsoft.com/download), or Visual Studio 2022+, to build
 - An NVIDIA, AMD or Intel GPU; sensors are read with [LibreHardwareMonitorLib](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor)
 
@@ -87,7 +87,7 @@ Hardware sensors use [LibreHardwareMonitorLib](https://github.com/LibreHardwareM
 
 ## Français
 
-HUD de monitoring matériel en jeu pour **Beat Saber 1.40.8** (plugin BSIPA). Un panneau flottant affiche la valeur actuelle et un graphique d'historique pour :
+HUD de monitoring matériel en jeu pour **Beat Saber 1.40.8 & 1.47.0** (plugin BSIPA). Un panneau flottant affiche la valeur actuelle et un graphique d'historique pour :
 
 - la température et l'utilisation du CPU ;
 - la température, le Hot Spot et l'utilisation du GPU ;
@@ -98,7 +98,7 @@ Les températures passent du vert à l'orange puis au rouge selon les seuils cho
 
 ### Prérequis
 
-- Beat Saber 1.40.8 avec BSIPA et BSML, installés avec ModAssistant ou BSManager ;
+- Beat Saber 1.40.8 & 1.47.0 avec BSIPA et BSML, installés avec ModAssistant ou BSManager ;
 - Windows et le [SDK .NET](https://dotnet.microsoft.com/download), ou Visual Studio 2022+, pour compiler ;
 - un GPU NVIDIA, AMD ou Intel ; les capteurs sont lus avec [LibreHardwareMonitorLib](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor).
 
@@ -152,7 +152,7 @@ Les capteurs matériels utilisent [LibreHardwareMonitorLib](https://github.com/L
 
 ## 日本語
 
-**Beat Saber 1.40.8** 用のゲーム内ハードウェア監視 HUD（BSIPA プラグイン）です。フローティングパネルに次の現在値と履歴グラフを表示します。
+**Beat Saber 1.40.8 & 1.47.0** 用のゲーム内ハードウェア監視 HUD（BSIPA プラグイン）です。フローティングパネルに次の現在値と履歴グラフを表示します。
 
 - CPU の温度と使用率
 - GPU の温度、Hot Spot、使用率
@@ -163,7 +163,7 @@ Les capteurs matériels utilisent [LibreHardwareMonitorLib](https://github.com/L
 
 ### 必要条件
 
-- ModAssistant または BSManager で BSIPA と BSML を導入した Beat Saber 1.40.8
+- ModAssistant または BSManager で BSIPA と BSML を導入した Beat Saber 1.40.8 & 1.47.0
 - ビルド用の Windows と [.NET SDK](https://dotnet.microsoft.com/download)、または Visual Studio 2022 以降
 - NVIDIA、AMD、Intel のいずれかの GPU。[LibreHardwareMonitorLib](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor) でセンサーを読み取ります
 
@@ -217,7 +217,7 @@ VR では両方のスティックを同時に押すか、`F8` を押して編集
 
 ## 한국어
 
-**Beat Saber 1.40.8**용 게임 내 하드웨어 모니터링 HUD(BSIPA 플러그인)입니다. 플로팅 패널에 다음 항목의 현재 값과 기록 그래프를 표시합니다.
+**Beat Saber 1.40.8 & 1.47.0**용 게임 내 하드웨어 모니터링 HUD(BSIPA 플러그인)입니다. 플로팅 패널에 다음 항목의 현재 값과 기록 그래프를 표시합니다.
 
 - CPU 온도와 사용률
 - GPU 온도, Hot Spot, 사용률
@@ -228,7 +228,7 @@ VR では両方のスティックを同時に押すか、`F8` を押して編集
 
 ### 요구 사항
 
-- ModAssistant 또는 BSManager로 BSIPA와 BSML을 설치한 Beat Saber 1.40.8
+- ModAssistant 또는 BSManager로 BSIPA와 BSML을 설치한 Beat Saber 1.40.8 & 1.47.0
 - 빌드용 Windows 및 [.NET SDK](https://dotnet.microsoft.com/download), 또는 Visual Studio 2022 이상
 - NVIDIA, AMD 또는 Intel GPU. 센서는 [LibreHardwareMonitorLib](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor)로 읽습니다
 

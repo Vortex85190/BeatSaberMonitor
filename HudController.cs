@@ -88,12 +88,27 @@ namespace HardwareHud
 
         void OnSceneLoaded(Scene scene, LoadSceneMode mode)
         {
-            if (scene.name == "GameCore") SetContext(true);
+            if (scene.name == "GameCore")
+            {
+                SetContext(true);
+                return;
+            }
+
+            _menuDone = false;
+            _menuTries = 0;
+            _nextMenuTry = Time.unscaledTime + 1f;
+            SetContext(false);
         }
 
         void OnSceneUnloaded(Scene scene)
         {
-            if (scene.name == "GameCore") SetContext(false);
+            if (scene.name == "GameCore")
+            {
+                SetContext(false);
+                _menuDone = false;
+                _menuTries = 0;
+                _nextMenuTry = 0f;
+            }
         }
 
         void SetContext(bool inSong)
@@ -161,7 +176,8 @@ namespace HardwareHud
                 Pct = true, Warn = () => _cfg.loadWarn, Hot = () => _cfg.loadHot,
                 Value = s => s.VramUsedGb,
                 Max = s => float.IsNaN(s.VramTotalGb) ? 8f : s.VramTotalGb,
-                Text = s => s.VramUsedGb.ToString("0.0" + " / " + s.VramTotalGb.ToString("0.0") + " " + Lang.MemUnit)
+                Text = s => s.VramUsedGb.ToString("0.0") + " / "
+                    + s.VramTotalGb.ToString("0.0") + " " + Lang.MemUnit
             });
             if (_cfg.showVramTemp) _rows.Add(new Row
             {
@@ -240,7 +256,9 @@ namespace HardwareHud
             t.fontSize = size;
             t.alignment = align;
             t.color = color;
+#pragma warning disable CS0618
             t.enableWordWrapping = false;
+#pragma warning restore CS0618
             t.overflowMode = TextOverflowModes.Overflow;
             t.raycastTarget = false;
             return t;
@@ -265,9 +283,10 @@ namespace HardwareHud
             _root.transform.SetPositionAndRotation(pos, Quaternion.Euler(euler));
             ApplyScale();
 
-            _root.SetActive(_inSong
-                ? _cfg.showInSong
-                : _cfg.showInMenu);
+            _root.SetActive(_cfg.hudEnabled &&
+                (_inSong
+                    ? _cfg.showInSong && !IsNoHudEnabled()
+                    : _cfg.showInMenu));
         }
 
         void ApplyScale()
@@ -355,9 +374,16 @@ namespace HardwareHud
         /// <summary>Applique opacité et visibilité menu/partie sans reconstruire.</summary>
         public void RefreshStyle()
         {
-            if (!_built) return;
+            if (!_built || _root == null)
+                return;
+
             SetBackground(_edit);
-            if (!_edit) _root.SetActive(_inSong ? _cfg.showInSong : _cfg.showInMenu);
+
+            if (!_edit)
+            {
+                _root.SetActive(_cfg.hudEnabled &&
+                    (_inSong ? _cfg.showInSong : _cfg.showInMenu));
+            }
         }
 
         void Refresh()

@@ -4,6 +4,7 @@ using System.Linq;
 using System.Threading;
 using LibreHardwareMonitor.Hardware;
 using System.Diagnostics;
+using System.Runtime.InteropServices;
 
 namespace HardwareHud
 {
@@ -64,12 +65,13 @@ namespace HardwareHud
                     .IsInRole(System.Security.Principal.WindowsBuiltInRole.Administrator);
 
                 _cpuLoadCounter = new PerformanceCounter(
-                    "Processor Information",
-                    "% Processor Utility",
+                    "Processor",
+                    "% Processor Time",
                     "_Total",
                     true);
 
                 _cpuLoadCounter.NextValue();
+                Thread.Sleep(500);
 
                 _pc = new Computer
                 {
@@ -130,20 +132,7 @@ namespace HardwareHud
                 s.CpuTemp = CpuTemperature(cpu);
             }
 
-            try
-            {
-                float cpuLoad = _cpuLoadCounter != null
-                    ? _cpuLoadCounter.NextValue()
-                    : float.NaN;
-
-                s.CpuLoad = float.IsNaN(cpuLoad)
-                    ? float.NaN
-                    : Math.Max(0f, Math.Min(100f, cpuLoad));
-            }
-            catch
-            {
-                s.CpuLoad = float.NaN;
-            }
+            s.CpuLoad = ReadCpuLoad();
 
             if (gpu != null)
             {
@@ -259,6 +248,61 @@ namespace HardwareHud
             return float.NaN;
         }
 
+        [DllImport("kernel32.dll")]
+        static extern bool GetSystemTimes(
+            out System.Runtime.InteropServices.ComTypes.FILETIME idleTime,
+            out System.Runtime.InteropServices.ComTypes.FILETIME kernelTime,
+            out System.Runtime.InteropServices.ComTypes.FILETIME userTime);
+
+        long _lastIdle;
+        long _lastKernel;
+        long _lastUser;
+        bool _hasCpuTimes;
+
+        static long FileTimeToLong(
+            System.Runtime.InteropServices.ComTypes.FILETIME value)
+        {
+            return ((long)value.dwHighDateTime << 32)
+                | (uint)value.dwLowDateTime;
+        }
+
+        float ReadCpuLoad()
+        {
+            System.Runtime.InteropServices.ComTypes.FILETIME idle;
+            System.Runtime.InteropServices.ComTypes.FILETIME kernel;
+            System.Runtime.InteropServices.ComTypes.FILETIME user;
+
+            if (!GetSystemTimes(out idle, out kernel, out user))
+                return float.NaN;
+
+            long idleValue = FileTimeToLong(idle);
+            long kernelValue = FileTimeToLong(kernel);
+            long userValue = FileTimeToLong(user);
+
+            if (!_hasCpuTimes)
+            {
+                _lastIdle = idleValue;
+                _lastKernel = kernelValue;
+                _lastUser = userValue;
+                _hasCpuTimes = true;
+                return float.NaN;
+            }
+
+            long idleDelta = idleValue - _lastIdle;
+            long totalDelta = (kernelValue - _lastKernel)
+                + (userValue - _lastUser);
+
+            _lastIdle = idleValue;
+            _lastKernel = kernelValue;
+            _lastUser = userValue;
+
+            if (totalDelta <= 0)
+                return float.NaN;
+
+            return Math.Max(0f, Math.Min(100f,
+                (1f - idleDelta / (float)totalDelta) * 100f));
+        }
+
         public void Dispose()
         {
             _run = false;
@@ -266,9 +310,16 @@ namespace HardwareHud
             try { _pc?.Close(); } catch { }
             try
             {
-                _cpuLoadCounter?.Dispose();
+                _cpuLoadCounter = new PerformanceCounter(
+    "Processor",
+    "% Processor Time",
+    "_Total",
+    true);
+
+                _cpuLoadCounter.NextValue();
+                Thread.Sleep(500);
             }
-            catch
+            catch { }
             {
             }
         }

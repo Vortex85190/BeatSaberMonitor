@@ -1,0 +1,53 @@
+﻿<vertical xmlns="https://monkeymanboy.github.io/BSML-Docs/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="https://monkeymanboy.github.io/BSML-Docs/ https://raw.githubusercontent.com/monkeymanboy/BSML-Docs/gh-pages/BSMLSchema.xsd" pad="2" spacing="1">
+  <tab-selector tab-tag="hwtabs" />
+
+  <!-- Tab 1: 表示する情報 -->
+  <tab tags="hwtabs" tab-name="表示項目">
+    <settings-container>
+      <bool-setting text="CPU 温度" value="showCpuTemp" apply-on-change="true" bind-value="true" hover-hint="プロセッサー温度 + グラフ" />
+      <bool-setting text="CPU 使用率" value="showCpuLoad" apply-on-change="true" bind-value="true" hover-hint="プロセッサー使用率 + グラフ" />
+      <bool-setting text="GPU 温度" value="showGpuTemp" apply-on-change="true" bind-value="true" hover-hint="グラフィックカード温度 + グラフ" />
+      <bool-setting text="GPU 使用率" value="showGpuLoad" apply-on-change="true" bind-value="true" hover-hint="グラフィックカード使用率 + グラフ" />
+      <bool-setting text="VRAM 使用量" value="showVram" apply-on-change="true" bind-value="true" hover-hint="ビデオメモリ使用量 / 合計 + グラフ" />
+      <bool-setting text="VRAM 温度" value="showVramTemp" apply-on-change="true" bind-value="true" hover-hint="ビデオメモリ温度 (対応GPUのみ)" />
+      <bool-setting text="システム RAM" value="showRam" apply-on-change="true" bind-value="true" hover-hint="システムメモリ使用量 / 合計 + グラフ" />
+      <bool-setting text="GPU Hot Spot" value="showGpuHotSpot" apply-on-change="true" bind-value="true" hover-hint="グラフィックカードの最高温度ポイント" />
+    </settings-container>
+  </tab>
+
+  <!-- Tab 2: 温度しきい値 -->
+  <tab tags="hwtabs" tab-name="温度しきい値">
+    <settings-container>
+      <slider-setting text="CPU オレンジ (°C)" value="cpuWarnTemp" min="40" max="110" increment="1" show-buttons="true" apply-on-change="true" bind-value="true" hover-hint="この温度以上で CPU 温度がオレンジになります" />
+      <slider-setting text="CPU 赤 (°C)" value="cpuHotTemp" min="40" max="110" increment="1" show-buttons="true" apply-on-change="true" bind-value="true" hover-hint="この温度以上で CPU 温度が赤になります" />
+      <slider-setting text="GPU オレンジ (°C)" value="gpuWarnTemp" min="40" max="110" increment="1" show-buttons="true" apply-on-change="true" bind-value="true" hover-hint="この温度以上で GPU 温度がオレンジになります" />
+      <slider-setting text="GPU 赤 (°C)" value="gpuHotTemp" min="40" max="110" increment="1" show-buttons="true" apply-on-change="true" bind-value="true" hover-hint="この温度以上で GPU 温度が赤になります" />
+      <slider-setting text="VRAM オレンジ (°C)" value="vramWarnTemp" min="40" max="120" increment="1" show-buttons="true" apply-on-change="true" bind-value="true" hover-hint="この温度以上で VRAM 温度がオレンジになります" />
+      <slider-setting text="VRAM 赤 (°C)" value="vramHotTemp" min="40" max="120" increment="1" show-buttons="true" apply-on-change="true" bind-value="true" hover-hint="この温度以上で VRAM 温度が赤になります" />
+    </settings-container>
+  </tab>
+
+  <!-- Tab 3: その他のしきい値 -->
+  <tab tags="hwtabs" tab-name="その他しきい値">
+    <settings-container>
+      <slider-setting text="Hot Spot オレンジ (°C)" value="gpuHotSpotWarnTemp" min="40" max="130" increment="1" show-buttons="true" apply-on-change="true" bind-value="true" hover-hint="この温度以上で GPU Hot Spot がオレンジになります" />
+      <slider-setting text="Hot Spot 赤 (°C)" value="gpuHotSpotHotTemp" min="40" max="130" increment="1" show-buttons="true" apply-on-change="true" bind-value="true" hover-hint="この温度以上で GPU Hot Spot が赤になります" />
+      <bool-setting text="使用率を色分け" value="colorLoad" apply-on-change="true" bind-value="true" hover-hint="CPU/GPU 使用率・VRAM・RAM をしきい値に応じてオレンジ/赤にします" />
+      <slider-setting text="オレンジ (%)" value="loadWarn" min="10" max="100" increment="1" show-buttons="true" apply-on-change="true" bind-value="true" hover-hint="使用率のオレンジしきい値 (%)" />
+      <slider-setting text="赤 (%)" value="loadHot" min="10" max="100" increment="1" show-buttons="true" apply-on-change="true" bind-value="true" hover-hint="使用率の赤しきい値 (%)" />
+    </settings-container>
+  </tab>
+
+  <!-- Tab 4: 表示設定 -->
+  <tab tags="hwtabs" tab-name="Display / 表示">
+    <settings-container>
+      <bool-setting text="メニューで表示" value="showInMenu" apply-on-change="true" bind-value="true" hover-hint="メニュー画面で HUD パネルを表示" />
+      <bool-setting text="プレイ中に表示" value="showInSong" apply-on-change="true" bind-value="true" hover-hint="楽曲プレイ中に HUD パネルを表示" />
+      <slider-setting text="背景の不透明度" value="opacity" min="0.1" max="1" increment="0.05" show-buttons="true" apply-on-change="true" bind-value="true" hover-hint="HUD パネル背景の透明度" />
+      <slider-setting text="更新間隔 (ms)" value="interval" min="250" max="5000" increment="250" show-buttons="true" apply-on-change="true" bind-value="true" hover-hint="センサーの読み取り間隔 (低いほど高反応)" />
+      <list-setting text="言語 / Language" value="language" options="languages" apply-on-change="true" bind-value="true" hover-hint="auto = システム言語 (メニューを開き直すと反映)" />
+    </settings-container>
+  </tab>
+
+  <bool-setting text="HardwareHud を有効にする" value="hudEnabled" apply-on-change="true" bind-value="true" hover-hint="HardwareHud パネルを表示または非表示にします" />
+</vertical>

@@ -117,7 +117,11 @@ namespace HardwareHud
         public bool ShowVramTemp { get { return Cfg.showVramTemp; } set { Cfg.showVramTemp = value; ApplyRows(); } }
 
         [UIValue("showInMenu")]
-        public bool ShowInMenu { get { return Cfg.showInMenu; } set { Cfg.showInMenu = value; ApplyStyle(); } }
+        public bool ShowInMenu
+        {
+            get { return Cfg.showInMenu; }
+            set { Cfg.showInMenu = value; ApplyStyle(); }
+        }
 
         [UIValue("showInSong")]
         public bool ShowInSong { get { return Cfg.showInSong; } set { Cfg.showInSong = value; ApplyStyle(); } }
@@ -188,5 +192,16 @@ namespace HardwareHud
 
         [UIValue("loadHot")]
         public float LoadHot { get { return Cfg.loadHot; } set { Cfg.loadHot = value; Cfg.Save(); } }
+
+        [UIValue("hudEnabled")]
+        public bool HudEnabled
+        {
+            get { return Cfg.hudEnabled; }
+            set
+            {
+                Cfg.hudEnabled = value;
+                ApplyStyle();
+            }
+        }
     }
 }

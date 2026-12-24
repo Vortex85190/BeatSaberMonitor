@@ -48,4 +48,6 @@
       <list-setting text="Language (reopen menu)" value="language" options="languages" apply-on-change="true" bind-value="true" hover-hint="auto = system language" />
     </settings-container>
   </tab>
+
+  <bool-setting text="Enable HardwareHud" value="hudEnabled" apply-on-change="true" bind-value="true" hover-hint="Show or hide the HardwareHud panel" />
 </vertical>
