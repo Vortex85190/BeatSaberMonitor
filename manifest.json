@@ -1,9 +1,9 @@
-{
+﻿{
   "$schema": "https://raw.githubusercontent.com/bsmg/BSIPA-MetadataFileSchema/master/Schema.json",
   "id": "HardwareHud",
   "name": "HardwareHud",
   "author": "Claude AI (Anthropic)",
-  "version": "1.0.0",
+  "version": "1.2.0",
   "description": "In-game hardware monitoring HUD: CPU/GPU temperature and usage, GPU Hot Spot, VRAM, RAM, with movable graphs. Made with Claude AI.",
   "gameVersion": "1.47.0",
   "dependsOn": {

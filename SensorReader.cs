@@ -136,12 +136,11 @@ namespace HardwareHud
 
             if (gpu != null)
             {
-                s.GpuTemp = FirstOf(gpu, SensorType.Temperature, "GPU Core", "GPU Hot Spot", "GPU Package");
-                s.GpuLoad = Find(gpu, SensorType.Load, "GPU Core");
-                s.VramUsedGb = Find(gpu, SensorType.SmallData, "GPU Memory Used") / 1024f;
-                s.VramTotalGb = Find(gpu, SensorType.SmallData, "GPU Memory Total") / 1024f;
+                s.GpuTemp = FirstOfTemp(gpu, "GPU Core", "GPU Package", "GPU Hot Spot", "GPU HotSpot");
+                s.GpuLoad = FirstOfNonNegative(gpu, SensorType.Load, "GPU Core", "D3D 3D", "GPU Utilization");
+                (s.VramUsedGb, s.VramTotalGb) = ReadVramGb(gpu);
                 s.VramTemp = VramTemperature(gpu);
-                s.GpuHotSpot = FirstOfNamed(gpu, "GPU Hot Spot");
+                s.GpuHotSpot = FirstOfNamed(gpu, "GPU Hot Spot", "GPU HotSpot");
             }
 
             var mem = _pc.Hardware.FirstOrDefault(h => h.HardwareType == HardwareType.Memory);
@@ -172,8 +171,12 @@ namespace HardwareHud
                 {
                     if (hw == null) continue;
                     _log.Info("HardwareHud diag - " + hw.HardwareType + ": " + hw.Name);
-                    foreach (var x in AllSensors(hw).Where(x => x.SensorType == SensorType.Temperature))
-                        _log.Info("HardwareHud diag -   temp '" + x.Name + "' = " + (x.Value.HasValue ? x.Value.Value.ToString("0.0") : "null"));
+                    foreach (var x in AllSensors(hw).Where(x =>
+                        x.SensorType == SensorType.Temperature ||
+                        x.SensorType == SensorType.Load ||
+                        x.SensorType == SensorType.SmallData ||
+                        x.SensorType == SensorType.Data))
+                        _log.Info($"HardwareHud diag -   [{x.SensorType}] '{x.Name}' = {(x.Value.HasValue ? x.Value.Value.ToString("0.0") : "null")}");
                 }
             }
             catch (Exception e)
@@ -199,15 +202,44 @@ namespace HardwareHud
             return sensor?.Value ?? float.NaN;
         }
 
-        static float FirstOf(IHardware hw, SensorType type, params string[] names)
+        static float FirstOfTemp(IHardware hw, params string[] names)
+        {
+            foreach (var n in names)
+            {
+                var v = Find(hw, SensorType.Temperature, n);
+                if (!float.IsNaN(v) && v > 0.5f) return v;
+            }
+            var any = AllSensors(hw).FirstOrDefault(x => x.SensorType == SensorType.Temperature && x.Value.HasValue && x.Value.Value > 0.5f);
+            return any?.Value ?? float.NaN;
+        }
+
+        static float FirstOfNonNegative(IHardware hw, SensorType type, params string[] names)
         {
             foreach (var n in names)
             {
                 var v = Find(hw, type, n);
-                if (!float.IsNaN(v) && v > 0.5f) return v;
+                if (!float.IsNaN(v) && v >= 0f) return v;
             }
-            var any = AllSensors(hw).FirstOrDefault(x => x.SensorType == type && x.Value.HasValue && x.Value.Value > 0.5f);
+            var any = AllSensors(hw).FirstOrDefault(x => x.SensorType == type && x.Value.HasValue && x.Value.Value >= 0f);
             return any?.Value ?? float.NaN;
+        }
+
+        static (float usedGb, float totalGb) ReadVramGb(IHardware gpu)
+        {
+            // SmallData = MB (standard on NVIDIA & AMD), Data = GB (fallback on some drivers)
+            float usedMb = Find(gpu, SensorType.SmallData, "GPU Memory Used");
+            if (float.IsNaN(usedMb)) usedMb = Find(gpu, SensorType.SmallData, "D3D Dedicated Memory Used");
+
+            float totalMb = Find(gpu, SensorType.SmallData, "GPU Memory Total");
+            if (float.IsNaN(totalMb) && !float.IsNaN(usedMb))
+            {
+                float freeMb = Find(gpu, SensorType.SmallData, "GPU Memory Free");
+                if (!float.IsNaN(freeMb)) totalMb = usedMb + freeMb;
+            }
+
+            float usedGb = !float.IsNaN(usedMb) ? usedMb / 1024f : Find(gpu, SensorType.Data, "GPU Memory Used");
+            float totalGb = !float.IsNaN(totalMb) ? totalMb / 1024f : Find(gpu, SensorType.Data, "GPU Memory Total");
+            return (usedGb, totalGb);
         }
 
         static float VramTemperature(IHardware gpu)
@@ -308,20 +340,8 @@ namespace HardwareHud
             _run = false;
             try { _thread?.Join(1500); } catch { }
             try { _pc?.Close(); } catch { }
-            try
-            {
-                _cpuLoadCounter = new PerformanceCounter(
-    "Processor",
-    "% Processor Time",
-    "_Total",
-    true);
-
-                _cpuLoadCounter.NextValue();
-                Thread.Sleep(500);
-            }
-            catch { }
-            {
-            }
+            try { _cpuLoadCounter?.Dispose(); } catch { }
+            _cpuLoadCounter = null;
         }
     }
 }
