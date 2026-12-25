@@ -41,11 +41,13 @@ namespace HardwareHud
         Computer _pc;
         Thread _thread;
         volatile bool _run;
+        volatile int _pollCount;
         bool _warned;
         bool _logged;
         volatile SensorSnapshot _latest = new SensorSnapshot();
 
         public SensorSnapshot Latest => _latest;
+        public bool HasPolledEnough => _pollCount >= 3;
 
         PerformanceCounter _cpuLoadCounter;
         bool _isAdministrator;
@@ -101,6 +103,7 @@ namespace HardwareHud
                 try
                 {
                     _latest = Poll();
+                    _pollCount++;
                 }
                 catch (Exception e)
                 {
@@ -117,9 +120,8 @@ namespace HardwareHud
             var s = new SensorSnapshot();
 
             var cpu = _pc.Hardware.FirstOrDefault(h => h.HardwareType == HardwareType.Cpu);
-            // GPU dédié en priorité, sinon iGPU Intel
-            var gpu = _pc.Hardware.FirstOrDefault(h => h.HardwareType == HardwareType.GpuNvidia || h.HardwareType == HardwareType.GpuAmd)
-                      ?? _pc.Hardware.FirstOrDefault(h => h.HardwareType == HardwareType.GpuIntel);
+            // Sélectionne la meilleure carte graphique active (NVIDIA / AMD dédiée en priorité, sinon Intel Arc / iGPU)
+            var gpu = SelectBestGpu(_pc.Hardware);
 
             if (!_logged)
             {
@@ -191,6 +193,74 @@ namespace HardwareHud
             foreach (var sub in hw.SubHardware) UpdateRec(sub);
         }
 
+        static IHardware SelectBestGpu(IEnumerable<IHardware> hardware)
+        {
+            var gpus = hardware.Where(h =>
+                h.HardwareType == HardwareType.GpuNvidia ||
+                h.HardwareType == HardwareType.GpuAmd ||
+                h.HardwareType == HardwareType.GpuIntel).ToList();
+
+            if (gpus.Count == 0) return null;
+
+            return gpus
+                .OrderByDescending(g => g.HardwareType != HardwareType.GpuIntel ? 1 : 0)
+                .ThenByDescending(g => AllSensors(g).Count(s => s.Value.HasValue))
+                .FirstOrDefault();
+        }
+
+        public string GetAvailabilitySummary(string lang)
+        {
+            if (_pollCount == 0)
+            {
+                return lang switch
+                {
+                    "fr" => "Détection des capteurs en cours...",
+                    "ja" => "センサーを検出中...",
+                    "ko" => "센서 감지 중...",
+                    _ => "Detecting sensors..."
+                };
+            }
+
+            var s = _latest;
+            var missing = new List<string>();
+            if (float.IsNaN(s.CpuTemp))
+                missing.Add(lang == "fr" ? "Temp. CPU" : lang == "ja" ? "CPU温度" : lang == "ko" ? "CPU 온도" : "CPU Temp");
+            if (float.IsNaN(s.CpuLoad))
+                missing.Add(lang == "fr" ? "Charge CPU" : lang == "ja" ? "CPU使用率" : lang == "ko" ? "CPU 사용률" : "CPU Load");
+            if (float.IsNaN(s.GpuTemp))
+                missing.Add(lang == "fr" ? "Temp. GPU" : lang == "ja" ? "GPU温度" : lang == "ko" ? "GPU 온도" : "GPU Temp");
+            if (float.IsNaN(s.GpuLoad))
+                missing.Add(lang == "fr" ? "Charge GPU" : lang == "ja" ? "GPU使用率" : lang == "ko" ? "GPU 사용률" : "GPU Load");
+            if (float.IsNaN(s.VramUsedGb))
+                missing.Add("VRAM");
+            if (float.IsNaN(s.VramTemp))
+                missing.Add(lang == "fr" ? "Temp. VRAM" : lang == "ja" ? "VRAM温度" : lang == "ko" ? "VRAM 온도" : "VRAM Temp");
+            if (float.IsNaN(s.RamUsedGb))
+                missing.Add("RAM");
+            if (float.IsNaN(s.GpuHotSpot))
+                missing.Add("GPU Hot Spot");
+
+            if (missing.Count == 0)
+            {
+                return lang switch
+                {
+                    "fr" => "Capteurs : tous disponibles sur ce PC.",
+                    "ja" => "センサー: すべて利用可能です。",
+                    "ko" => "센서: 모두 사용 가능합니다.",
+                    _ => "Sensors: all available on this PC."
+                };
+            }
+
+            string list = string.Join(", ", missing);
+            return lang switch
+            {
+                "fr" => "Indisponible sur ce PC : " + list,
+                "ja" => "このPCで利用不可: " + list,
+                "ko" => "이 PC에서 사용 불가: " + list,
+                _ => "Unavailable on this PC: " + list
+            };
+        }
+
         static IEnumerable<ISensor> AllSensors(IHardware hw)
         {
             return hw.Sensors.Concat(hw.SubHardware.SelectMany(AllSensors));
@@ -239,6 +309,12 @@ namespace HardwareHud
 
             float usedGb = !float.IsNaN(usedMb) ? usedMb / 1024f : Find(gpu, SensorType.Data, "GPU Memory Used");
             float totalGb = !float.IsNaN(totalMb) ? totalMb / 1024f : Find(gpu, SensorType.Data, "GPU Memory Total");
+
+            if (float.IsNaN(usedGb))
+            {
+                float sharedMb = Find(gpu, SensorType.SmallData, "D3D Shared Memory Used");
+                if (!float.IsNaN(sharedMb)) usedGb = sharedMb / 1024f;
+            }
             return (usedGb, totalGb);
         }
 

@@ -12,6 +12,7 @@
       <bool-setting text="VRAM 温度" value="showVramTemp" apply-on-change="true" bind-value="true" hover-hint="ビデオメモリ温度 (対応GPUのみ)" />
       <bool-setting text="システム RAM" value="showRam" apply-on-change="true" bind-value="true" hover-hint="システムメモリ使用量 / 合計 + グラフ" />
       <bool-setting text="GPU Hot Spot" value="showGpuHotSpot" apply-on-change="true" bind-value="true" hover-hint="グラフィックカードの最高温度ポイント" />
+      <text text="~availabilitySummary" font-size="3.2" color="#FACC15" align="Center" />
     </settings-container>
   </tab>
 

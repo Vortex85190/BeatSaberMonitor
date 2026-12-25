@@ -92,6 +92,11 @@ namespace HardwareHud
             if (Hud != null) Hud.RefreshStyle();
         }
 
+        [UIValue("availabilitySummary")]
+        public string AvailabilitySummary => Plugin.Reader != null
+            ? Plugin.Reader.GetAvailabilitySummary(Lang.Current)
+            : "";
+
         [UIValue("showCpuTemp")]
         public bool ShowCpuTemp { get { return Cfg.showCpuTemp; } set { Cfg.showCpuTemp = value; ApplyRows(); } }
 

@@ -50,7 +50,7 @@ namespace HardwareHud
         TextMeshProUGUI _editLabel;
         TMP_FontAsset _font;
 
-        bool _built, _inSong, _edit, _prevCombo;
+        bool _built, _inSong, _edit, _prevCombo, _checkedCpuTempAutoDisable;
         float _nextRefresh;
         bool _menuDone;
         int _menuTries;
@@ -339,6 +339,18 @@ namespace HardwareHud
             {
                 TryBuild();
                 if (!_built) return;
+            }
+
+            if (!_checkedCpuTempAutoDisable && _reader != null && _reader.HasPolledEnough)
+            {
+                _checkedCpuTempAutoDisable = true;
+                if (float.IsNaN(_reader.Latest.CpuTemp) && _cfg.showCpuTemp)
+                {
+                    _cfg.showCpuTemp = false;
+                    _cfg.Save();
+                    Rebuild();
+                    Plugin.Log.Info("Température CPU indisponible sur ce PC : désactivée automatiquement.");
+                }
             }
 
             bool bothSticks = StickClick(XRNode.LeftHand) && StickClick(XRNode.RightHand);
